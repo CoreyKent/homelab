@@ -51,6 +51,13 @@ spec:
         retention: 10d
         retentionSize: 15GB          # self-trim before the PVC can ever fill
         scrapeInterval: 60s          # was 30s — halves sample rate, see below
+        # lab01 (Proxmox) node-exporter, textfile collector ONLY (08/12/2026): serves the
+        # healthdb_backup_* dead-man metrics written hourly on lab01, a different host and
+        # disk from the claude-pai job it watches. Listens on the LAN address, not 0.0.0.0.
+        additionalScrapeConfigs:
+          - job_name: lab01-healthdb-deadman
+            static_configs:
+              - targets: ["192.168.50.116:9100"]
         securityContext:
           fsGroup: 2000
           runAsUser: 1000

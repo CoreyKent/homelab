@@ -91,6 +91,21 @@ data:
         conditions:
           - "[STATUS] == 200"
           - "[BODY].data.result[0].value[1] == 1"
+      # HEALTH.DB BACKUP DEAD-MAN (08/12/2026): backup_health_db.ts (claude-pai cron 20:30) only alerts when it
+      # FAILS; it cannot alert when it never runs. lab01 writes the newest copy's age as a metric hourly.
+      # `< bool 108000` yields 1 while the newest copy is under 30 h old. A missing metric returns an
+      # empty result, so this fails CLOSED (lab01 down, exporter down, scrape broken -> alert), like backups-fresh.
+      - name: healthdb-backup-fresh
+        alerts:
+          - type: ntfy
+            enabled: true
+            description: "health.db backup is stale (>30h) or its dead-man metric is missing"
+        group: platform
+        url: "http://kube-prometheus-stack-prometheus.monitoring:9090/api/v1/query?query=max(healthdb_backup_newest_age_seconds)%20%3C%20bool%20108000"
+        interval: 15m
+        conditions:
+          - "[STATUS] == 200"
+          - "[BODY].data.result[0].value[1] == 1"
       # CLAUDE-PAI ON THE TAILNET — the VM serving pulse/rockmonkey and pushing to Gitea. Reached
       # through the claude-pai-tailnet egress Service (claude-pai-tailnet.yaml). Caddy answers
       # plain-HTTP with a 308 to https for a known Host, so 308 proves the tailnet path AND Caddy.
