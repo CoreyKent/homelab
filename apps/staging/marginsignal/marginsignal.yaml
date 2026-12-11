@@ -50,7 +50,7 @@ spec:
         runAsUser: 10001
       containers:
         - name: marginsignal
-          image: 192.168.50.81:30500/marginsignal:0.3.2
+          image: 192.168.50.81:30500/marginsignal:0.5.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
