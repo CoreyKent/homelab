@@ -64,6 +64,14 @@ spec:
                   name: marginsignal-ntfy
                   key: NTFY_TOPIC
                   optional: true
+            # Shared secret for POST /api/portfolio (Cashflow watcher push). Unset means the
+            # endpoint answers 503 and the app keeps its manual seed, so it stays optional.
+            - name: MARGINSIGNAL_PORTFOLIO_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: marginsignal-portfolio
+                  key: MARGINSIGNAL_PORTFOLIO_SECRET
+                  optional: true
           volumeMounts:
             - name: data
               mountPath: /data
